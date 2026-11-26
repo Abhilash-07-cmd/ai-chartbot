@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sunny's Bot - AI Creative Studio</title>
+
+    <!-- Google Fonts & FontAwesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-body: #F8FAFC;
+            --surface-white: #FFFFFF;
+            --surface-subtle: #FAFAFC;
+            --border-light: #E2E8F0;
+            --border-red: #FCA5A5;
+
+            --primary-red: #DC2626;
+            --primary-red-hover: #B91C1C;
+            --primary-red-light: #FEF2F2;
+            --accent-red: #EF4444;
+            --dark-cherry: #991B1B;
+            --glow-red: rgba(220, 38, 38, 0.14);
+
+            --text-main: #0F172A;
+            --text-muted: #64748B;
+            --text-dim: #94A3B8;
+
+            --sidebar-w: 280px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Ambient Red & White Particle Canvas */
+        #vfx-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* App Wrapper */
+        .studio-root {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Left Studio Sidebar */
+        aside.studio-sidebar {
+            width: var(--sidebar-w);
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-right: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 1.25rem;
+            flex-shrink: 0;
+            z-index: 20;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .brand-avatar {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--accent-red), var(--dark-cherry));
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 14px var(--glow-red);
+        }
+
+        .brand-title h2 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+        }
+
+        .brand-title span {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--primary-red);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        /* Sidebar Navigation Sections */
+        .sidebar-scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            margin: 1.25rem 0;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .sidebar-scroll-area::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar-scroll-area::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+
+        .section-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+            padding-left: 4px;
+        }
+
+        .new-chat-btn {
+            width: 100%;
+            background: var(--primary-red-light);
+            border: 1px solid var(--border-red);
+            color: var(--primary-red);
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .new-chat-btn:hover {
+            background: var(--primary-red);
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px var(--glow-red);
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 10px;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: var(--primary-red-light);
+            color: var(--primary-red);
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .history-item {
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.83rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .history-item:hover {
+            background: #F1F5F9;
+            color: var(--text-main);
+        }
+
+        /* Sidebar Stats Footer */
+        .sidebar-footer {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+        }
+
+        .stat-row span:first-child { color: var(--text-muted); }
+        .stat-row span:last-child { font-weight: 700; color: var(--text-main); }
+
+        /* Main Workspace Stage */
+        main.studio-stage {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            background: rgba(248, 250, 252, 0.65);
+        }
+
+        /* Top Toolbar Header */
+        header.stage-header {
+            height: 68px;
+            padding: 0 1.75rem;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .mobile-menu-trigger {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        /* Animated Pulsing Audio Orb VFX */
+        .ai-orb-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--surface-white);
+            border: 1px solid var(--border-light);
+            padding: 6px 14px;
+            border-radius: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+
+        .orb-light {
+            width: 10px;
+            height: 10px;
+            background: var(--primary-red);
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 0 10px var(--primary-red);
+        }
+
+        .orb-light::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 2px solid var(--primary-red);
+            animation: orbPulse 2s infinite ease-out;
+            opacity: 0.6;
+        }
+
+        @keyframes orbPulse {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            100% { transform: scale(2.2); opacity: 0; }
+        }
+
+        .orb-label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mode-select {
+            background: var(--surface-white);
+            border: 1px solid var(--border-light);
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            outline: none;
+        }
+
+        .mode-select:focus {
+            border-color: var(--primary-red);
+        }
+
+        /* Message Stream Logs */
+        .stream-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            scroll-behavior: smooth;
+        }
+
+        .stream-area::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .stream-area::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 6px;
+        }
+
+        /* Message Items */
+        .msg-row {
+            display: flex;
+            gap: 14px;
+            max-width: 860px;
+            margin: 0 auto;
+            width: 100%;
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .msg-row.user-row {
+            flex-direction: row-reverse;
+        }
+
+        .msg-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+
+        .bot-row .msg-avatar {
+            background: var(--primary-red-light);
+            color: var(--primary-red);
+            border: 1px solid var(--border-red);
+            box-shadow: 0 3px 8px var(--glow-red);
+        }
+
+        .user-row .msg-avatar {
+            background: var(--text-main);
+            color: #FFFFFF;
+        }
+
+        .msg-body-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-width: 80%;
+        }
+
+        .msg-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            padding: 0 4px;
+        }
+
+        .user-row .msg-info {
+            justify-content: flex-end;
+        }
+
+        .sender-tag {
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .msg-bubble {
+            background: var(--surface-white);
+            border: 1px solid var(--border-light);
+            padding: 1.1rem 1.3rem;
+            border-radius: 18px;
+            font-size: 0.96rem;
+            line-height: 1.65;
+            color: var(--text-main);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+            position: relative;
+            word-break: break-word;
+        }
+
+        .user-row .msg-bubble {
+            background: linear-gradient(135deg, var(--primary-red), var(--dark-cherry));
+            color: #FFFFFF;
+            border-color: var(--primary-red);
+            box-shadow: 0 4px 14px var(--glow-red);
+        }
+
+        /* Formatted Response Styling */
+        .msg-bubble strong {
+            font-weight: 700;
+            color: var(--dark-cherry);
+            background: rgba(220, 38, 38, 0.08);
+            padding: 1px 6px;
+            border-radius: 4px;
+        }
+
+        .user-row .msg-bubble strong {
+            color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .msg-bubble code {
+            font-family: 'JetBrains Mono', monospace;
+            background: #F1F5F9;
+            color: var(--primary-red);
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-size: 0.88em;
+        }
+
+        .user-row .msg-bubble code {
+            background: rgba(255, 255, 255, 0.2);
+            color: #FFFFFF;
+        }
+
+        /* Message Action Buttons Bar */
+        .msg-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 4px;
+            opacity: 0.8;
+            transition: opacity 0.2s ease;
+        }
+
+        .msg-actions button {
+            background: var(--surface-white);
+            border: 1px solid var(--border-light);
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+
+        .msg-actions button:hover {
+            background: var(--primary-red-light);
+            border-color: var(--border-red);
+            color: var(--primary-red);
+        }
+
+        /* Generated Image Output Box */
+        .generated-media {
+            margin-top: 12px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--border-light);
+            background: #000;
+            max-width: 440px;
+            position: relative;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        .generated-media img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .generated-media:hover img {
+            transform: scale(1.02);
+        }
+
+        .media-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--primary-red);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        /* Loading Skeleton */
+        .loading-skeleton {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 0;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary-red);
+            border-radius: 50%;
+            animation: pulseWave 1.4s infinite ease-in-out both;
+        }
+
+        .pulse-dot:nth-child(1) { animation-delay: -0.32s; }
+        .pulse-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes pulseWave {
+            0%, 80%, 100% { transform: scale(0.4); opacity: 0.4; }
+            40% { transform: scale(1.1); opacity: 1; }
+        }
+
+        /* Input Controls Dock */
+        .composer-dock {
+            max-width: 900px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 1.5rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Prompt Suggestion Cards */
+        .quick-prompts-row {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+        }
+
+        .quick-prompts-row::-webkit-scrollbar { display: none; }
+
+        .prompt-card {
+            background: var(--surface-white);
+            border: 1px solid var(--border-light);
+            border-radius: 20px;
+            padding: 7px 14px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+
+        .prompt-card i {
+            color: var(--primary-red);
+        }
+
+        .prompt-card:hover {
+            border-color: var(--border-red);
+            background: var(--primary-red-light);
+            color: var(--primary-red);
+            transform: translateY(-1px);
+        }
+
+        /* Main Composer Box */
+        .composer-container {
+            background: var(--surface-white);
+            border: 1.5px solid var(--border-light);
+            border-radius: 18px;
+            padding: 8px 10px 8px 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 25px -5px rgba(220, 38, 38, 0.06), 0 4px 10px rgba(0,0,0,0.03);
+            transition: all 0.25s ease;
+        }
+
+        .composer-container:focus-within {
+            border-color: var(--primary-red);
+            box-shadow: 0 0 0 4px var(--glow-red), 0 10px 25px -5px rgba(0,0,0,0.05);
+        }
+
+        .composer-container input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 0.98rem;
+            color: var(--text-main);
+            background: transparent;
+            padding: 8px 0;
+        }
+
+        .composer-container input::placeholder {
+            color: var(--text-dim);
+        }
+
+        .mic-btn {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-light);
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .mic-btn:hover {
+            color: var(--primary-red);
+            border-color: var(--border-red);
+        }
+
+        .mic-btn.recording {
+            background: var(--primary-red-light);
+            color: var(--primary-red);
+            border-color: var(--primary-red);
+            animation: pulseWave 1s infinite alternate;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, var(--primary-red), var(--dark-cherry));
+            color: #FFFFFF;
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem 1.4rem;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px var(--glow-red);
+        }
+
+        .submit-btn:hover {
+            background: var(--primary-red-hover);
+            transform: translateY(-1px);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Image Lightbox Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .modal-overlay img {
+            max-width: 90%;
+            max-height: 88vh;
+            border-radius: 16px;
+            border: 2px solid var(--surface-white);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+
+        /* Responsive UI */
+        @media (max-width: 768px) {
+            aside.studio-sidebar {
+                position: fixed;
+                left: -100%;
+                height: 100vh;
+            }
+
+            aside.studio-sidebar.mobile-open {
+                left: 0;
+            }
+
+            .mobile-menu-trigger {
+                display: block;
+            }
+
+            .stream-area {
+                padding: 1rem;
+            }
+
+            .composer-dock {
+                padding: 0 1rem 1rem;
+            }
+
+            .msg-body-wrap {
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Ambient Red & White Particle Canvas -->
+    <canvas id="vfx-canvas"></canvas>
+
+    <div class="studio-root">
+
+        <!-- Sidebar Panel -->
+        <aside class="studio-sidebar" id="sidebar">
+            <div>
+                <div class="brand-header">
+                    <div class="brand-avatar">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div class="brand-title">
+                        <h2>Sunny's Bot</h2>
+                        <span>Studio Edition</span>
+                    </div>
+                </div>
+
+                <div class="sidebar-scroll-area">
+                    <button class="new-chat-btn" onclick="startNewSession()">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>New Chat Session</span>
+                    </button>
+
+                    <div>
+                        <div class="section-label">Studio Navigation</div>
+                        <div class="nav-link active">
+                            <i class="fa-solid fa-message"></i>
+                            <span>Chat Studio</span>
+                        </div>
+                        <div class="nav-link">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Creative Prompts</span>
+                        </div>
+                        <div class="nav-link">
+                            <i class="fa-solid fa-gear"></i>
+                            <span>Bot Settings</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="section-label">Recent Conversations</div>
+                        <div class="history-list" id="history-list">
+                            <div class="history-item"><i class="fa-regular fa-comment" style="margin-right: 6px;"></i> Narendra Modi Query</div>
+                            <div class="history-item"><i class="fa-regular fa-comment" style="margin-right: 6px;"></i> Tech Stack Planning</div>
+                            <div class="history-item"><i class="fa-regular fa-comment" style="margin-right: 6px;"></i> Content Drafting</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar Telemetry Footer -->
+            <div class="sidebar-footer">
+                <div class="stat-row">
+                    <span>API Connection</span>
+                    <span style="color: #10B981;"><i class="fa-solid fa-circle" style="font-size: 0.5rem; vertical-align: middle;"></i> /ask Ready</span>
+                </div>
+                <div class="stat-row">
+                    <span>Theme</span>
+                    <span>Red & White</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Studio Workspace -->
+        <main class="studio-stage">
+            <!-- Toolbar Header -->
+            <header class="stage-header">
+                <div class="header-left">
+                    <button class="mobile-menu-trigger" onclick="toggleSidebar()">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+
+                    <!-- AI Orb Visualizer -->
+                    <div class="ai-orb-wrapper">
+                        <div class="orb-light"></div>
+                        <span class="orb-label">Sunny's Bot Engine</span>
+                    </div>
+                </div>
+
+                <div class="header-right">
+                    <select class="mode-select" id="persona-select">
+                        <option value="standard">Standard AI Persona</option>
+                        <option value="developer">Developer & Code Assistant</option>
+                        <option value="creative">Creative Copywriter</option>
+                    </select>
+                </div>
+            </header>
+
+            <!-- Chat Stream Logs -->
+            <div class="stream-area" id="stream-area">
+                <!-- Welcome Bot Message -->
+                <div class="msg-row bot-row">
+                    <div class="msg-avatar">
+                        <i class="fa-solid fa-sparkles"></i>
+                    </div>
+                    <div class="msg-body-wrap">
+                        <div class="msg-info">
+                            <span class="sender-tag">Sunny's Bot</span>
+                            <span>• Studio Assistant</span>
+                        </div>
+                        <div class="msg-bubble">
+                            Welcome to <strong>Sunny's Bot Studio</strong>! I am fully connected to your backend. Ask me questions, generate ideas, or request visual renders.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Composer Dock -->
+            <div class="composer-dock">
+                <!-- Quick Prompt Chips -->
+                <div class="quick-prompts-row">
+                    <div class="prompt-card" onclick="fillPrompt('Who is the Prime Minister of India?')">
+                        <i class="fa-solid fa-flag"></i> Prime Minister of India
+                    </div>
+                    <div class="prompt-card" onclick="fillPrompt('Summarize the latest trends in artificial intelligence.')">
+                        <i class="fa-solid fa-bolt"></i> AI Trends Summary
+                    </div>
+                    <div class="prompt-card" onclick="fillPrompt('Generate a modern UI code snippet for a pricing table.')">
+                        <i class="fa-solid fa-code"></i> UI Code Snippet
+                    </div>
+                    <div class="prompt-card" onclick="fillPrompt('Draft a professional follow-up email to a client.')">
+                        <i class="fa-solid fa-envelope"></i> Professional Email
+                    </div>
+                </div>
+
+                <!-- Input Field -->
+                <div class="composer-container">
+                    <input
+                        type="text"
+                        id="question"
+                        placeholder="Ask Sunny's Bot anything..."
+                        onkeydown="if(event.key === 'Enter') askQuestion()"
+                        autocomplete="off"
+                    >
+                    
+                    <!-- Voice Speech Dictation Button -->
+                    <button class="mic-btn" id="mic-btn" onclick="toggleVoiceInput()" title="Voice Speech Input">
+                        <i class="fa-solid fa-microphone"></i>
+                    </button>
+
+                    <!-- Send Button -->
+                    <button class="submit-btn" id="send-btn" onclick="askQuestion()">
+                        <span>Send</span>
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Lightbox Zoom Modal -->
+    <div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
+        <img id="modal-img" src="" alt="Zoomed Output">
+    </div>
+
+    <script>
+        // ------------------------------------------------------------------
+        // Ambient VFX Canvas (Red Particles Floating on Light Background)
+        // ------------------------------------------------------------------
+        const canvas = document.getElementById('vfx-canvas');
+        const ctx = canvas.getContext('2d');
+        let nodes = [];
+
+        function initCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', initCanvas);
+        initCanvas();
+
+        class VFXNode {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.radius = Math.random() * 2 + 1;
+                this.vx = (Math.random() - 0.5) * 0.4;
+                this.vy = (Math.random() - 0.5) * 0.4;
+                this.color = Math.random() > 0.35 ? 'rgba(220, 38, 38, 0.16)' : 'rgba(203, 213, 225, 0.45)';
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 45; i++) nodes.push(new VFXNode());
+
+        function renderVFX() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            nodes.forEach(node => {
+                node.update();
+                node.draw();
+            });
+            requestAnimationFrame(renderVFX);
+        }
+        renderVFX();
+
+        // ------------------------------------------------------------------
+        // Studio Interaction Functions & API Integration
+        // ------------------------------------------------------------------
+        function fillPrompt(text) {
+            const input = document.getElementById("question");
+            input.value = text;
+            input.focus();
+        }
+
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("mobile-open");
+        }
+
+        function closeModal() {
+            document.getElementById("modal-overlay").style.display = "none";
+        }
+
+        function openModal(src) {
+            document.getElementById("modal-img").src = src;
+            document.getElementById("modal-overlay").style.display = "flex";
+        }
+
+        function startNewSession() {
+            const stream = document.getElementById("stream-area");
+            stream.innerHTML = `
+                <div class="msg-row bot-row">
+                    <div class="msg-avatar"><i class="fa-solid fa-sparkles"></i></div>
+                    <div class="msg-body-wrap">
+                        <div class="msg-info"><span class="sender-tag">Sunny's Bot</span><span>• Studio Assistant</span></div>
+                        <div class="msg-bubble">Started a fresh conversation session. How can Sunny's Bot help you?</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Markdown Bold & Formatting Parser
+        function formatMarkdown(text) {
+            if (!text) return "";
+            let html = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            
+            // Format Bold (**text**)
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            
+            // Format Code (`code`)
+            html = html.replace(/`(.*?)`/g, '<code>$1</code>');
+            
+            // Format Line Breaks
+            html = html.replace(/\n/g, '<br>');
+
+            return html;
+        }
+
+        // Text-to-Speech (TTS) Engine
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const plainText = text.replace(/<[^>]*>?/gm, '');
+                const utterance = new SpeechSynthesisUtterance(plainText);
+                utterance.pitch = 1.0;
+                utterance.rate = 1.0;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Copy Text Function
+        function copyToClipboard(text, btn) {
+            const tempInput = document.createElement("textarea");
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+
+            const icon = btn.querySelector("i");
+            icon.className = "fa-solid fa-check";
+            setTimeout(() => { icon.className = "fa-solid fa-copy"; }, 1500);
+        }
+
+        // Voice Input Dictation (Speech to Text)
+        let recognition = null;
+        let isRecording = false;
+
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById("question").value = transcript;
+                stopRecording();
+            };
+
+            recognition.onerror = () => stopRecording();
+            recognition.onend = () => stopRecording();
+        }
+
+        function toggleVoiceInput() {
+            if (!recognition) {
+                alert("Speech recognition is not supported in this browser.");
+                return;
+            }
+            if (isRecording) {
+                recognition.stop();
+                stopRecording();
+            } else {
+                recognition.start();
+                isRecording = true;
+                document.getElementById("mic-btn").classList.add("recording");
+            }
+        }
+
+        function stopRecording() {
+            isRecording = false;
+            document.getElementById("mic-btn").classList.remove("recording");
+        }
+
+        // ------------------------------------------------------------------
+        // Exact Flask /ask API Submission Logic
+        // ------------------------------------------------------------------
+        async function askQuestion() {
+            const questionInput = document.getElementById("question");
+            const sendBtn = document.getElementById("send-btn");
+            const stream = document.getElementById("stream-area");
+
+            const question = questionInput.value.trim();
+            if (question === "") return;
+
+            const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            // 1. Append User Message
+            const userRow = document.createElement("div");
+            userRow.className = "msg-row user-row";
+            userRow.innerHTML = `
+                <div class="msg-avatar"><i class="fa-solid fa-user"></i></div>
+                <div class="msg-body-wrap">
+                    <div class="msg-info"><span>${timeStr}</span><span class="sender-tag">Operator</span></div>
+                    <div class="msg-bubble">${formatMarkdown(question)}</div>
+                </div>
+            `;
+            stream.appendChild(userRow);
+
+            questionInput.value = "";
+            stream.scrollTop = stream.scrollHeight;
+
+            // 2. Append Skeleton Loader for Bot
+            const botRow = document.createElement("div");
+            botRow.className = "msg-row bot-row";
+            const botMsgId = "bot-msg-" + Date.now();
+            botRow.innerHTML = `
+                <div class="msg-avatar"><i class="fa-solid fa-robot"></i></div>
+                <div class="msg-body-wrap">
+                    <div class="msg-info"><span class="sender-tag">Sunny's Bot</span><span>• ${timeStr}</span></div>
+                    <div class="msg-bubble" id="${botMsgId}">
+                        <div class="loading-skeleton">
+                            <div class="pulse-dot"></div>
+                            <div class="pulse-dot"></div>
+                            <div class="pulse-dot"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            stream.appendChild(botRow);
+            stream.scrollTop = stream.scrollHeight;
+
+            sendBtn.disabled = true;
+
+            try {
+                // Fetch response from Flask backend POST endpoint
+                const response = await fetch("/ask", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        question: question
+                    })
+                });
+
+                const data = await response.json();
+                const targetBubble = document.getElementById(botMsgId);
+
+                const rawAnswer = data.answer || "No response received.";
+                const formattedAnswer = formatMarkdown(rawAnswer);
+                targetBubble.innerHTML = formattedAnswer;
+
+                // Add Action Buttons Bar (Speech & Copy)
+                const actionBox = document.createElement("div");
+                actionBox.className = "msg-actions";
+                actionBox.innerHTML = `
+                    <button title="Read Aloud" onclick="speakText('${rawAnswer.replace(/'/g, "\\'")}')">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                    <button title="Copy Text" onclick="copyToClipboard('${rawAnswer.replace(/'/g, "\\'")}', this)">
+                        <i class="fa-solid fa-copy"></i>
+                    </button>
+                `;
+                targetBubble.appendChild(actionBox);
+
+                // Render Image if data.image is provided
+                if (data.image) {
+                    const cacheBustUrl = data.image + "?t=" + new Date().getTime();
+                    const mediaBox = document.createElement("div");
+                    mediaBox.className = "generated-media";
+                    mediaBox.onclick = () => openModal(cacheBustUrl);
+                    mediaBox.innerHTML = `
+                        <div class="media-badge"><i class="fa-solid fa-image"></i> Rendered Graphic</div>
+                        <img src="${cacheBustUrl}" alt="Generated graphic">
+                    `;
+                    targetBubble.appendChild(mediaBox);
+                }
+
+                // Add prompt to sidebar history list
+                const historyList = document.getElementById("history-list");
+                const historyItem = document.createElement("div");
+                historyItem.className = "history-item";
+                historyItem.innerHTML = `<i class="fa-regular fa-comment" style="margin-right: 6px;"></i> ${question.substring(0, 22)}...`;
+                historyList.prepend(historyItem);
+
+            } catch (error) {
+                console.error("Fetch Error:", error);
+                const targetBubble = document.getElementById(botMsgId);
+                targetBubble.innerHTML = `
+                    <span style="color: var(--primary-red); font-weight: 600;">
+                        <i class="fa-solid fa-circle-exclamation"></i> Error connecting to <code>/ask</code> endpoint. Please make sure your Python Flask server is running.
+                    </span>
+                `;
+            } finally {
+                sendBtn.disabled = false;
+                stream.scrollTop = stream.scrollHeight;
+            }
+        }
+    </script>
+</body>
+</html>
